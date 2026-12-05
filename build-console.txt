@@ -1,4 +1,4 @@
-app: console  run: 94  rc: 1  Tue Dec  1 16:09:20 UTC 2026
+app: console  run: 95  rc: 1  Sat Dec  5 22:43:34 UTC 2026
 STEP: select xcode
 STEP: npm install
 STEP: prepare www
@@ -12,12 +12,12 @@ Xcode 26.6
 Build version 17F113
 STEP: npm install
 npm warn EBADENGINE Unsupported engine {
-npm warn EBADENGINE   package: '@capacitor/cli@9.0.0',
+npm warn EBADENGINE   package: '@capacitor/cli@9.1.0',
 npm warn EBADENGINE   required: { node: '>=24.0.0' },
 npm warn EBADENGINE   current: { node: 'v22.23.5', npm: '10.9.9' }
 npm warn EBADENGINE }
 
-added 103 packages in 4s
+added 103 packages in 7s
 [31m[fatal][39m The Capacitor CLI requires NodeJS >=24.0.0
         Please install the latest LTS version.
 STEP: prepare www
