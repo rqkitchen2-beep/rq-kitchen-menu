@@ -1,73 +1,29 @@
-android branch run: 41 rc: 1 Wed Nov 18 18:24:00 UTC 2026
+android branch run: 42 rc: 1 Sat Dec  5 22:43:03 UTC 2026
 STEP: npm install
 STEP: prepare www
 STEP: cap add android
-RESULT: plugins "classpath": "com.capacitorjs.plugins.haptics.HapticsPlugin" "classpath": "com.capacitorjs.plugins.localnotifications.LocalNotificationsPlugin" "classpath": "com.capacitorjs.plugins.splashscreen.SplashScreenPlugin" "classpath": "com.capacitorjs.plugins.statusbar.StatusBarPlugin" "classpath": "com.rqkitchen.rqnative.RQNativePlugin" 
-STEP: icon + version
-RESULT: file provider ok
-STEP: gradle build
-ERROR: gradle failed
+ERROR: cap add android failed
 ---- errors ----
-BUILD FAILED in 9s
-ERROR: gradle failed
+ERROR: cap add android failed
 ---- tail ----
-     Required by:
-         root project : > com.android.tools.build:gradle:8.13.0 > com.android.tools.build.jetifier:jetifier-processor:1.0.0-beta10
-   > Could not find org.ow2.asm:asm-util:9.8.
-     Searched in the following locations:
-       - https://dl.google.com/dl/android/maven2/org/ow2/asm/asm-util/9.8/asm-util-9.8.pom
-       - https://repo.maven.apache.org/maven2/org/ow2/asm/asm-util/9.8/asm-util-9.8.pom
-     Required by:
-         root project : > com.android.tools.build:gradle:8.13.0 > com.android.tools.build.jetifier:jetifier-processor:1.0.0-beta10
-   > Could not find org.ow2.asm:asm-commons:9.8.
-     Searched in the following locations:
-       - https://dl.google.com/dl/android/maven2/org/ow2/asm/asm-commons/9.8/asm-commons-9.8.pom
-       - https://repo.maven.apache.org/maven2/org/ow2/asm/asm-commons/9.8/asm-commons-9.8.pom
-     Required by:
-         root project : > com.android.tools.build:gradle:8.13.0 > com.android.tools.build.jetifier:jetifier-processor:1.0.0-beta10
-   > Could not find org.jdom:jdom2:2.0.6.
-     Searched in the following locations:
-       - https://dl.google.com/dl/android/maven2/org/jdom/jdom2/2.0.6/jdom2-2.0.6.pom
-       - https://repo.maven.apache.org/maven2/org/jdom/jdom2/2.0.6/jdom2-2.0.6.pom
-     Required by:
-         root project : > com.android.tools.build:gradle:8.13.0 > com.android.tools.build.jetifier:jetifier-processor:1.0.0-beta10
-   > Could not find com.google.protobuf:protobuf-java:3.25.5.
-     Searched in the following locations:
-       - https://dl.google.com/dl/android/maven2/com/google/protobuf/protobuf-java/3.25.5/protobuf-java-3.25.5.pom
-       - https://repo.maven.apache.org/maven2/com/google/protobuf/protobuf-java/3.25.5/protobuf-java-3.25.5.pom
-     Required by:
-         root project : > com.android.tools.build:gradle:8.13.0 > com.google.testing.platform:core-proto:0.0.9-alpha03
-   > Could not find com.squareup:javawriter:2.5.0.
-     Searched in the following locations:
-       - https://dl.google.com/dl/android/maven2/com/squareup/javawriter/2.5.0/javawriter-2.5.0.pom
-       - https://repo.maven.apache.org/maven2/com/squareup/javawriter/2.5.0/javawriter-2.5.0.pom
-     Required by:
-         root project : > com.android.tools.build:gradle:8.13.0 > com.android.tools.build:builder:8.13.0
-   > Could not find com.google.code.findbugs:jsr305:3.0.2.
-     Searched in the following locations:
-       - https://dl.google.com/dl/android/maven2/com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.pom
-       - https://repo.maven.apache.org/maven2/com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.pom
-     Required by:
-         root project : > com.google.gms:google-services:4.4.4 > com.google.android.gms:strict-version-matcher-plugin:1.2.4
-         root project : > com.android.tools.build:gradle:8.13.0 > com.android.tools.build:builder:8.13.0 > com.android.tools.build:apkzlib:8.13.0
-   > Could not find com.google.guava:guava:33.3.1-jre.
-     Searched in the following locations:
-       - https://dl.google.com/dl/android/maven2/com/google/guava/guava/33.3.1-jre/guava-33.3.1-jre.pom
-       - https://repo.maven.apache.org/maven2/com/google/guava/guava/33.3.1-jre/guava-33.3.1-jre.pom
-     Required by:
-         root project : > com.google.gms:google-services:4.4.4 > com.google.android.gms:strict-version-matcher-plugin:1.2.4
-   > Could not find org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.2.0.
-     Searched in the following locations:
-       - https://dl.google.com/dl/android/maven2/org/jetbrains/kotlin/kotlin-stdlib-jdk8/2.2.0/kotlin-stdlib-jdk8-2.2.0.pom
-       - https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib-jdk8/2.2.0/kotlin-stdlib-jdk8-2.2.0.pom
-     Required by:
-         root project : > com.google.gms:google-services:4.4.4 > com.google.android.gms:strict-version-matcher-plugin:1.2.4
+STEP: npm install
+npm warn EBADENGINE Unsupported engine {
+npm warn EBADENGINE   package: '@capacitor/cli@9.1.0',
+npm warn EBADENGINE   required: { node: '>=24.0.0' },
+npm warn EBADENGINE   current: { node: 'v22.23.5', npm: '10.9.9' }
+npm warn EBADENGINE }
 
-* Try:
-> Run with --stacktrace option to get the stack trace.
-> Run with --info or --debug option to get more log output.
-> Run with --scan to get full insights.
-> Get more help at https://help.gradle.org.
+added 107 packages in 4s
+npm warn EBADENGINE Unsupported engine {
+npm warn EBADENGINE   package: '@capacitor/cli@9.1.0',
+npm warn EBADENGINE   required: { node: '>=24.0.0' },
+npm warn EBADENGINE   current: { node: 'v22.23.5', npm: '10.9.9' }
+npm warn EBADENGINE }
 
-BUILD FAILED in 9s
-ERROR: gradle failed
+added 1 package in 652ms
+STEP: prepare www
+www ready: 3 files
+STEP: cap add android
+[31m[fatal][39m The Capacitor CLI requires NodeJS >=24.0.0
+        Please install the latest LTS version.
+ERROR: cap add android failed
