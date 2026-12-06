@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>RQ Menu</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#17100C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="RQ Menu">
+<link rel="icon" href="/logo.png">
+<link rel="apple-touch-icon" href="/logo.png">
+<style>
+/* The printed RQ menu pages stacked top to bottom, full width, for an in-store iPad: scroll down to see everything. */
+:root{--bg:#17100C;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg)}
+body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);-webkit-tap-highlight-color:transparent}
+.pages{max-width:1100px;margin:0 auto}
+.pages img{display:block;width:100%;height:auto;aspect-ratio:1640/2360;background:var(--bg)}
+.top{position:fixed;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));width:52px;height:52px;border-radius:50%;border:0;background:#F7A23B;color:#17100C;font-size:26px;font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .2s}
+.top.show{opacity:1;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){.top{transition:none}}
+</style>
+</head>
+<body>
+<main class="pages" id="pages"></main>
+<button class="top" id="top" type="button" aria-label="الرجوع لأول المنيو">↑</button>
+<script>
+var N=8,v='20261207',h='';
+for(var i=1;i<=N;i++){var n=(i<10?'0':'')+i;h+='<img src="/menu-pages/'+n+'.jpg?v='+v+'" alt="RQ Kitchen menu page '+i+'"'+(i>2?' loading="lazy"':'')+' decoding="async">';}
+document.getElementById('pages').innerHTML=h;
+var t=document.getElementById('top');
+addEventListener('scroll',function(){t.classList.toggle('show',scrollY>innerHeight);},{passive:true});
+t.onclick=function(){scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});};
+/* back to the cover after 2 minutes without a touch */
+var idle;function poke(){clearTimeout(idle);idle=setTimeout(function(){scrollTo(0,0);},120000);}
+['touchstart','pointerdown','wheel','scroll'].forEach(function(e){addEventListener(e,poke,{passive:true});});poke();
+</script>
+</body>
+</html>
