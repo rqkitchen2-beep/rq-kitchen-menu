@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>RQ · تحكم الشاشات بالصوت</title>
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="RQ Voice">
+<meta name="theme-color" content="#1B1612">
+<link rel="icon" href="/logo.png">
+<link rel="apple-touch-icon" href="/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Fraunces:opsz,wght@9..144,700&display=swap">
+<style>
+:root{--orange:#F29835;--orange-deep:#D97A16;--ink:#1B1612;--paper:#FFFFFF;--cream:#FFF6EC;--muted:#7A6A5C;--ok:#1F9D55;--bad:#D93B3B;
+  --display:"Lalezar","IBM Plex Sans Arabic",system-ui,sans-serif;--body:"IBM Plex Sans Arabic",system-ui,-apple-system,sans-serif;--latin:"Fraunces",Georgia,serif}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font-family:var(--body);background:var(--cream);color:var(--ink);min-height:100vh;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer}
+.top{background:var(--ink);color:var(--paper);padding:calc(12px + env(safe-area-inset-top,0px)) 16px 12px;display:flex;align-items:center;justify-content:space-between}
+.top img{height:34px;background:var(--paper);border-radius:8px;padding:3px 7px}
+.top h1{font-family:var(--display);font-weight:400;font-size:22px}
+.top button{font-size:13px;opacity:.75}
+.wrap{max-width:520px;margin:0 auto;padding:16px}
+.card{background:var(--paper);border-radius:18px;padding:16px;box-shadow:0 2px 0 rgba(27,22,18,.08)}
+/* login */
+.login{margin-top:12vh;text-align:center}
+.login h2{font-family:var(--display);font-weight:400;font-size:26px;margin-bottom:6px}
+.login p{color:var(--muted);font-size:14px;margin-bottom:16px}
+.pin{width:100%;text-align:center;font-size:28px;letter-spacing:.4em;padding:12px;border-radius:14px;border:2px solid #E8DCCD;background:var(--cream);direction:ltr}
+.btn{display:block;width:100%;margin-top:12px;background:var(--orange);color:var(--ink);font-family:var(--display);font-size:22px;padding:12px;border-radius:14px;box-shadow:0 4px 0 var(--ink)}
+.err{color:var(--bad);font-size:14px;margin-top:10px;min-height:1.2em}
+/* mic */
+.mic-area{display:flex;flex-direction:column;align-items:center;gap:12px;padding:10px 0 4px}
+.mic{width:132px;height:132px;border-radius:50%;background:var(--orange);display:grid;place-items:center;box-shadow:0 0 0 6px var(--paper),0 0 0 9px var(--ink),0 8px 0 9px var(--ink);transition:transform .1s}
+.mic:active{transform:translateY(4px)}
+.mic svg{width:54px;height:54px}
+.mic.on{background:var(--bad);animation:pulse 1.2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 6px var(--paper),0 0 0 9px var(--ink),0 0 0 9px rgba(217,59,59,.5)}100%{box-shadow:0 0 0 6px var(--paper),0 0 0 9px var(--ink),0 0 0 34px rgba(217,59,59,0)}}
+.hint{color:var(--muted);font-size:14px;text-align:center;line-height:1.7}
+.hint b{color:var(--ink)}
+.heard{font-size:18px;font-weight:700;text-align:center;min-height:1.6em}
+.lang{display:flex;gap:6px;justify-content:center}
+.lang button{padding:4px 12px;border-radius:999px;border:1.5px solid var(--ink);font-size:13px}
+.lang button.sel{background:var(--ink);color:var(--paper)}
+.type{display:flex;gap:8px;margin-top:14px}
+.type input{flex:1;padding:11px 12px;border-radius:12px;border:2px solid #E8DCCD;background:var(--cream);min-width:0}
+.type button{background:var(--ink);color:var(--paper);padding:0 16px;border-radius:12px;font-weight:700}
+/* result */
+.result{margin-top:14px;border-radius:18px;padding:14px 16px;background:var(--paper);border-inline-start:6px solid var(--ok)}
+.result.bad{border-color:var(--bad)}
+.result .t{font-weight:700;font-size:17px}
+.result .s{color:var(--muted);font-size:14px;margin-top:2px}
+.result .prices{font-family:var(--latin);font-size:26px;direction:ltr;text-align:right;margin-top:6px}
+.result .prices s{color:var(--muted);font-size:18px;margin-inline-end:8px}
+.result .acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.chip{padding:8px 12px;border-radius:999px;background:var(--cream);border:1.5px solid #E8DCCD;font-size:14px;font-weight:700}
+.chip.dark{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+/* list */
+h3{font-family:var(--display);font-weight:400;font-size:20px;margin:22px 4px 8px;display:flex;justify-content:space-between;align-items:center}
+h3 input{font-family:var(--body);font-size:14px;padding:6px 10px;border-radius:999px;border:1.5px solid #E8DCCD;width:52%}
+.cat-t{font-size:13px;color:var(--muted);margin:14px 6px 4px;font-weight:700}
+.it{display:flex;align-items:center;gap:10px;background:var(--paper);padding:10px 12px;border-radius:12px;margin-bottom:6px}
+.it .n{flex:1;min-width:0}
+.it .n b{display:block;font-size:15px}
+.it .n small{color:var(--muted);font-size:12px;direction:ltr;display:block;text-align:right}
+.it .p{font-family:var(--latin);direction:ltr;font-size:17px}
+.it.off{opacity:.45}
+.it.off .p::after{content:" · مخفي";font-family:var(--body);font-size:12px;color:var(--bad)}
+.it input{width:72px;padding:6px;border-radius:8px;border:2px solid var(--orange);text-align:center;direction:ltr;font-size:16px}
+.tog{font-size:12px;padding:5px 8px;border-radius:8px;border:1.5px solid #E8DCCD}
+.links{display:flex;gap:8px;justify-content:center;margin:22px 0 30px;flex-wrap:wrap}
+.links a{font-size:13px;color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="top"><img src="/logo.png" alt="RQ"><h1>تحكم الشاشات</h1><button id="logout" hidden>خروج</button></div>
+
+<div class="wrap">
+  <!-- login -->
+  <div id="loginView" class="login card">
+    <h2>رمز المدير</h2>
+    <p>نفس رمز صفحة إدارة المنيو</p>
+    <input id="pin" class="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12">
+    <button id="loginBtn" class="btn">دخول</button>
+    <div class="err" id="loginErr"></div>
+  </div>
+
+  <!-- main -->
+  <div id="mainView" hidden>
+    <div class="card">
+      <div class="mic-area">
+        <button class="mic" id="mic" aria-label="اضغط وتكلم">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#1B1612" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg>
+        </button>
+        <div class="heard" id="heard"></div>
+        <div class="hint" id="hint">اضغط وقُل مثلاً:<br><b>"دبل واغيو بـ 65"</b> · <b>"كرسبي تشكن 45 درهم"</b><br><b>"شاورما ظبي خلصت"</b> · <b>"رجّع شاورما ظبي"</b></div>
+        <div class="lang"><button data-l="ar-AE" class="sel">عربي</button><button data-l="en-US">English</button></div>
+      </div>
+      <form class="type" id="typeForm"><input id="typeIn" placeholder="أو اكتب الأمر هنا…" enterkeyhint="send"><button>تنفيذ</button></form>
+    </div>
+    <div id="result"></div>
+
+    <h3>الأصناف <input id="search" placeholder="بحث…"></h3>
+    <div id="list"></div>
+    <div class="links"><a href="/screen" target="_blank">فتح الشاشة ↗</a></div>
+  </div>
+</div>
+
+<script>
+var SB='https://dhqgorvtwgzekmmjztyr.supabase.co', KEY='sb_publishable_yAYV8YXgiq3DxyJZPqELXw_QbzvL5Fe';
+var H={apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'};
+var PIN=null, items=[], cats=[], lang='ar-AE';
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function money(n){n=Number(n);return n%1?n.toFixed(2):String(n)}
+function rpc(fn,body){return fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:H,body:JSON.stringify(body)}).then(function(r){return r.json()})}
+function store(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
+function read(k){try{return localStorage.getItem(k)}catch(e){return null}}
+
+/* ---------- auth ---------- */
+async function login(pin){
+  var r=await rpc('menu_admin_items',{p:pin});
+  if(!r||!r.ok){ return r&&r.error==='locked'?'مقفل ١٠ دقائق بسبب محاولات خاطئة':'الرمز غير صحيح'; }
+  PIN=pin; items=r.items; store('rq_voice_pin',pin);
+  cats=await fetch(SB+'/rest/v1/menu_categories?select=*&order=sort',{headers:H}).then(function(x){return x.json()});
+  $('loginView').hidden=true;$('mainView').hidden=false;$('logout').hidden=false;
+  renderList(); return null;
+}
+$('loginBtn').onclick=async function(){ $('loginErr').textContent=''; var e=await login($('pin').value.trim()); if(e) $('loginErr').textContent=e; };
+$('pin').onkeydown=function(e){if(e.key==='Enter')$('loginBtn').click()};
+$('logout').onclick=function(){store('rq_voice_pin',null);location.reload()};
+async function refresh(){ var r=await rpc('menu_admin_items',{p:PIN}); if(r&&r.ok){items=r.items;renderList();} }
+
+/* ---------- Arabic / English parsing ---------- */
+function norm(s){
+  return String(s||'').toLowerCase()
+    .replace(/[ً-ْـ]/g,'')           // tashkeel + tatweel
+    .replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي')
+    .replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}).replace(/[۰-۹]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)})
+    .replace(/٫/g,'.').replace(/[^\w؀-ۿ.\s]/g,' ')
+    .replace(/\bب(?=\d)/g,'ب ').replace(/(\d)([^\d\s.])/g,'$1 $2').replace(/([^\d\s.])(\d)/g,'$1 $2')
+    .replace(/\s+/g,' ').trim();
+}
+var NUM={ 'صفر':0,'واحد':1,'وحده':1,'اثنين':2,'اثنان':2,'ثنين':2,'ثلاث':3,'ثلاثه':3,'تلاته':3,'اربع':4,'اربعه':4,'خمس':5,'خمسه':5,'ست':6,'سته':6,'سبع':7,'سبعه':7,'ثمان':8,'ثمانيه':8,'ثماني':8,'ثمنيه':8,'تسع':9,'تسعه':9,'عشر':10,'عشره':10,
+  'احدعش':11,'احدعشر':11,'اثنعش':12,'اثنعشر':12,'ثلطعش':13,'ثلاثطعش':13,'ثلاثتعش':13,'اربعطعش':14,'اربعتعش':14,'خمسطعش':15,'خمستعش':15,'ستطعش':16,'سطعش':16,'سبعطعش':17,'سبعتعش':17,'ثمنطعش':18,'ثمانطعش':18,'تسعطعش':19,'تسعتعش':19,
+  'عشرين':20,'ثلاثين':30,'تلاتين':30,'اربعين':40,'خمسين':50,'ستين':60,'سبعين':70,'ثمانين':80,'تسعين':90,'ميه':100,'مايه':100,'مئه':100,'ميتين':200,
+  'one':1,'two':2,'three':3,'four':4,'five':5,'six':6,'seven':7,'eight':8,'nine':9,'ten':10,'eleven':11,'twelve':12,'thirteen':13,'fourteen':14,'fifteen':15,'sixteen':16,'seventeen':17,'eighteen':18,'nineteen':19,
+  'twenty':20,'thirty':30,'forty':40,'fifty':50,'sixty':60,'seventy':70,'eighty':80,'ninety':90,'hundred':100 };
+function numWord(t){
+  if(NUM[t]!=null) return NUM[t];
+  var m=t.match(/^(و|ب|وب|بال|ل)(.+)$/);   // "وستين", "بخمسه", "بالعشرين"
+  if(m && NUM[m[2]]!=null) return NUM[m[2]];
+  return null;
+}
+// Returns {price, rest} — rest is the text with numbers/money words removed.
+function extractPrice(text){
+  var toks=text.split(' '), price=null, keep=[], run=null;
+  function flush(){ if(run!=null){ price=run; run=null; } }
+  for(var i=0;i<toks.length;i++){
+    var t=toks[i];
+    if(/^\d+(\.\d+)?$/.test(t)){ flush(); price=parseFloat(t); continue; }
+    if(t==='ونص'||t==='ونصف'||t==='half'){ if(price!=null) price+=.5; else if(run!=null) run+=.5; continue; }
+    var w=numWord(t);
+    if(w!=null){ run=(run||0)+w; continue; }
+    if(t==='و'||t==='and') { if(run!=null) continue; }
+    flush(); keep.push(t);
+  }
+  flush();
+  return {price:price, rest:keep.join(' ')};
+}
+var FILLER=['خل','خلي','خليه','سوي','سو','غير','عدل','حط','صار','يصير','السعر','سعر','سعره','الى','ل','بـ','ب','على','درهم','دراهم','دره','aed','dirham','dirhams','price','to','set','make','the','at','for','change','بسعر','يكون','خلّ','لو','سمحت','الحين','ابي','ابغى','يا','من','فضلك','please','now'];
+var OFF=/(مو متوفر|مب متوفر|غير متوفر|خلص|خلصت|خلصنا|نفد|نفذ|نفذت|نفدت|وقف|اوقف|وقفه|اخفي|اخف|شيل|شيله|سكر|out of stock|sold out|hide|remove|off)/;
+var ON=/(رجع|رجعه|ارجع|رجعو|متوفر|متاح|فعل|فعله|اظهر|ظهر|show|back|available|on)/;
+function bigrams(s){ s=' '+s.replace(/\s+/g,'')+' '; var a=[]; for(var i=0;i<s.length-1;i++) a.push(s.substr(i,2)); return a; }
+function dice(a,b){ var A=bigrams(a),B=bigrams(b),m={},hit=0; B.forEach(function(x){m[x]=(m[x]||0)+1}); A.forEach(function(x){if(m[x]>0){hit++;m[x]--}}); return (2*hit)/(A.length+B.length||1); }
+function tokScore(q,name){
+  var qt=q.split(' ').filter(function(t){return t.length>1}), nt=name.split(' ').filter(Boolean);
+  if(!qt.length||!nt.length) return 0;
+  var hit=0; qt.forEach(function(t){ var best=0; nt.forEach(function(n){ var d=(n===t)?1:dice(t,n); if(d>best) best=d; }); if(best>.72) hit+=best; });
+  return hit/Math.max(qt.length,nt.length*.85);
+}
+function score(q,item){
+  var ar=norm(item.name_ar||''), en=norm(item.name||'');
+  var cands=[ar,en,ar.replace(/^(برجر|سوشي) /,''),en.replace(/\(.*?\)/g,'').trim()];
+  var best=0; cands.forEach(function(c){ if(!c) return; var s=Math.max(dice(q,c)*.55+tokScore(q,c)*.65, tokScore(q,c)); if(s>best) best=s; });
+  return best;
+}
+function parse(raw){
+  var text=norm(raw);
+  var off=OFF.test(text), on=!off && ON.test(text);
+  var pe=extractPrice(text);
+  var q=pe.rest.replace(OFF,' ').replace(ON,' ').split(' ').filter(function(t){return t && FILLER.indexOf(t)<0}).join(' ');
+  var ranked=items.map(function(it){return {it:it,s:score(q,it)}}).sort(function(a,b){return b.s-a.s});
+  var action = off?{active:false} : on?{active:true} : (pe.price!=null?{price:pe.price}:null);
+  return {q:q, action:action, ranked:ranked};
+}
+
+/* ---------- apply ---------- */
+var lastUndo=null;
+async function apply(item, action){
+  var before={price:item.price, active:item.active};
+  var r=await rpc('menu_voice_set',{p:PIN,item_id:item.id,new_price:action.price==null?null:action.price,new_active:action.active==null?null:action.active});
+  if(!r||!r.ok){ showError(r&&r.error==='locked'?'الحساب مقفل مؤقتاً':'ما قدرت أحفظ التعديل، جرّب مرة ثانية'); return; }
+  Object.assign(item,r.item);
+  lastUndo={item:item,before:before};
+  var name=esc(item.name_ar||item.name);
+  var html;
+  if(action.price!=null) html='<div class="t">تم تغيير السعر · '+name+'</div><div class="s">تحدّثت كل الشاشات الآن</div><div class="prices"><s>'+money(before.price)+'</s>'+money(item.price)+' AED</div>';
+  else html='<div class="t">'+(item.active?'رجع للمنيو · ':'انخفى من المنيو · ')+name+'</div><div class="s">تحدّثت كل الشاشات الآن</div>';
+  html+='<div class="acts"><button class="chip" id="undo">تراجع</button></div>';
+  $('result').innerHTML='<div class="result">'+html+'</div>';
+  $('undo').onclick=undo;
+  renderList();
+  if(navigator.vibrate) navigator.vibrate(40);
+}
+async function undo(){
+  if(!lastUndo) return; var u=lastUndo; lastUndo=null;
+  var r=await rpc('menu_voice_set',{p:PIN,item_id:u.item.id,new_price:u.before.price,new_active:u.before.active});
+  if(r&&r.ok){ Object.assign(u.item,r.item); $('result').innerHTML='<div class="result"><div class="t">تم التراجع</div><div class="s">'+esc(u.item.name_ar||u.item.name)+' · '+money(u.item.price)+' AED</div></div>'; renderList(); }
+}
+function showError(msg, extra){ $('result').innerHTML='<div class="result bad"><div class="t">'+msg+'</div>'+(extra||'')+'</div>'; }
+
+function handle(raw){
+  raw=String(raw||'').trim(); if(!raw) return;
+  $('heard').textContent='"'+raw+'"';
+  var p=parse(raw);
+  if(!p.action){ showError('ما فهمت السعر الجديد','<div class="s">قل اسم الصنف والسعر، مثل: "دبل واغيو بـ 65"</div>'); return; }
+  if(p.action.price!=null && (p.action.price<=0||p.action.price>1000)){ showError('السعر '+money(p.action.price)+' غير منطقي'); return; }
+  var top=p.ranked[0], second=p.ranked[1];
+  var sure = top && top.s>=.5 && (!second || top.s-second.s>=.08);
+  if(sure){ apply(top.it,p.action); return; }
+  // Not sure → let them pick from the closest matches.
+  var opts=p.ranked.slice(0,4).filter(function(x){return x.s>.15});
+  if(!opts.length){ showError('ما لقيت صنف بهذا الاسم','<div class="s">جرّب تقول الاسم كما هو في المنيو</div>'); return; }
+  var what=p.action.price!=null?(' بسعر '+money(p.action.price)+' درهم'):(p.action.active?' (إرجاع)':' (إخفاء)');
+  showError('أي صنف تقصد'+what+'؟','<div class="acts">'+opts.map(function(o,i){return '<button class="chip'+(i?'':' dark')+'" data-i="'+o.it.id+'">'+esc(o.it.name_ar||o.it.name)+'</button>'}).join('')+'</div>');
+  $('result').querySelectorAll('[data-i]').forEach(function(b){ b.onclick=function(){ apply(items.find(function(x){return x.id===b.dataset.i}),p.action); }; });
+}
+$('typeForm').onsubmit=function(e){e.preventDefault(); handle($('typeIn').value); $('typeIn').value='';};
+
+/* ---------- speech ---------- */
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition, rec=null, listening=false;
+document.querySelectorAll('.lang button').forEach(function(b){ b.onclick=function(){ lang=b.dataset.l; store('rq_voice_lang',lang); document.querySelectorAll('.lang button').forEach(function(x){x.classList.toggle('sel',x===b)}); }; });
+(function(){ var l=read('rq_voice_lang'); if(l){ lang=l; document.querySelectorAll('.lang button').forEach(function(x){x.classList.toggle('sel',x.dataset.l===l)}); } })();
+$('mic').onclick=function(){
+  if(!SR){ $('hint').innerHTML='المتصفح هذا ما يدعم الميكروفون هنا.<br>اكتب الأمر بالأسفل، أو استخدم زر المايك في الكيبورد.'; $('typeIn').focus(); return; }
+  if(listening){ rec&&rec.stop(); return; }
+  rec=new SR(); rec.lang=lang; rec.interimResults=true; rec.maxAlternatives=1; rec.continuous=false;
+  var finalText='';
+  rec.onstart=function(){listening=true;$('mic').classList.add('on');$('heard').textContent='أسمعك…';};
+  rec.onresult=function(e){ var t=''; for(var i=0;i<e.results.length;i++){ t+=e.results[i][0].transcript; if(e.results[i].isFinal) finalText=t; } $('heard').textContent=t; };
+  rec.onerror=function(e){ if(e.error==='not-allowed'||e.error==='service-not-allowed') $('hint').textContent='اسمح للصفحة باستخدام الميكروفون من إعدادات المتصفح.'; };
+  rec.onend=function(){ listening=false;$('mic').classList.remove('on'); var t=finalText||($('heard').textContent==='أسمعك…'?'':$('heard').textContent); if(t) handle(t); else $('heard').textContent=''; };
+  try{ rec.start(); }catch(e){}
+};
+
+/* ---------- list (manual fallback) ---------- */
+function renderList(){
+  var f=norm($('search').value), html='';
+  cats.forEach(function(c){
+    var l=items.filter(function(i){return i.category_id===c.id && (!f || norm(i.name_ar).indexOf(f)>=0 || norm(i.name).indexOf(f)>=0)});
+    if(!l.length) return;
+    html+='<div class="cat-t">'+esc(c.name_ar)+'</div>';
+    l.forEach(function(i){
+      html+='<div class="it'+(i.active?'':' off')+'" data-id="'+i.id+'"><div class="n"><b>'+esc(i.name_ar||i.name)+'</b><small>'+esc(i.name)+'</small></div>'+
+        '<button class="p" data-edit>'+money(i.price)+'</button><button class="tog" data-tog>'+(i.active?'إخفاء':'إظهار')+'</button></div>';
+    });
+  });
+  $('list').innerHTML=html;
+}
+$('search').oninput=renderList;
+$('list').onclick=function(e){
+  var row=e.target.closest('.it'); if(!row) return;
+  var it=items.find(function(x){return x.id===row.dataset.id});
+  if(e.target.closest('[data-tog]')){ apply(it,{active:!it.active}); return; }
+  if(e.target.closest('[data-edit]')){
+    var b=e.target.closest('[data-edit]'), inp=document.createElement('input');
+    inp.type='number'; inp.inputMode='decimal'; inp.step='0.5'; inp.value=it.price; b.replaceWith(inp); inp.focus(); inp.select();
+    var done=false;
+    function commit(){ if(done) return; done=true; var v=parseFloat(inp.value); if(v>0 && v!==Number(it.price)) apply(it,{price:v}); else renderList(); }
+    inp.onkeydown=function(ev){ if(ev.key==='Enter') commit(); if(ev.key==='Escape'){done=true;renderList();} };
+    inp.onblur=commit;
+  }
+};
+document.addEventListener('visibilitychange',function(){ if(!document.hidden&&PIN) refresh(); });
+
+(async function(){ var p=read('rq_voice_pin'); if(p){ var e=await login(p); if(e) store('rq_voice_pin',null); } })();
+</script>
+</body>
+</html>

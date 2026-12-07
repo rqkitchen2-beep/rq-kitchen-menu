@@ -20,6 +20,16 @@
         }
       ],
       "destination": "/invoices.html"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "screen.rqkitchen.app"
+        }
+      ],
+      "destination": "/screen.html"
     }
   ],
   "git": {
