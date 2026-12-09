@@ -197,7 +197,7 @@ var LOCATIONS=[
    markup:5, noMarkup:{drinks:1}}
 ];
 var LOC=null,DATA=null;
-function locPrice(i){if(!LOC||!LOC.markup||(LOC.noMarkup&&LOC.noMarkup[i.category_id]))return Number(i.price);return Math.round(Number(i.price)*(100+LOC.markup))/100;}
+function locPrice(i){if(!LOC||!LOC.markup||(LOC.noMarkup&&LOC.noMarkup[i.category_id]))return Number(i.price);return Math.round(Number(i.price)*(100+LOC.markup)/100);} /* rounded to the nearest dirham */
 /* featured item per category when none is marked "featured" in the control panel */
 var HERO={huwar:'Double Huwar Burger',wagyu:'Double Beef Truffle with Jalapeño',chicken:'New Chicken Jalapeño',hotdog:'RQ Special Hot Dog',apps:'RQ Signature Fries',combo:'RQ Wagyu Combo Box'};
 function api(p){return fetch(SB+'/rest/v1/'+p,{headers:{apikey:KEY,Accept:'application/json'},cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();});}
