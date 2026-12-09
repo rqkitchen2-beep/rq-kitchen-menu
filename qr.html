@@ -120,6 +120,33 @@ footer{margin-top:48px;background:var(--bg2);border-top:3px solid var(--o);text-
 .panel .badge{position:absolute;top:14px;right:14px;width:74px;height:74px;z-index:3}.panel .badge b{font-size:34px}
 .panel .info{direction:ltr;text-align:left;margin-top:8px}
 
+/* prices with decimals */
+.badge.dec b{font-size:19px;letter-spacing:-.02em}
+.hero .badge.dec b,.panel .badge.dec b{font-size:25px}
+.dp b{white-space:nowrap}
+body.choosing header{padding-bottom:6px}
+body.choosing .logo{width:88px;height:88px}
+body.choosing h1{font-size:72px}
+body.choosing .h1ar{font-size:30px}
+body.choosing .slog,body.choosing .cats-line{display:none}
+body.choosing footer{display:none}
+/* location chooser */
+.choose{text-align:center;padding-block:10px 40px}
+.choose h2{font-family:var(--ar);font-weight:400;font-size:30px;margin:6px 0 4px}
+.choose p{margin:0 0 20px;color:var(--mut);font-family:var(--cond);font-weight:700;font-size:14px;letter-spacing:.24em;direction:ltr}
+.locs{display:grid;gap:14px;max-width:520px;margin:0 auto}
+.loc{display:flex;align-items:center;gap:16px;width:100%;text-align:right;background:var(--card);border:2px solid var(--line);border-radius:24px;padding:20px 22px;box-shadow:0 14px 30px rgba(0,0,0,.3)}
+.loc:active{border-color:var(--o)}
+.loc .li{width:56px;height:56px;border-radius:50%;background:var(--o);color:#17100C;display:grid;place-items:center;flex:0 0 auto}
+.loc .li svg{width:28px;height:28px}
+.loc .lt{flex:1;min-width:0}
+.loc .ln{font-family:var(--cond);font-style:italic;font-weight:800;font-size:26px;line-height:1;color:var(--o);direction:ltr;text-align:right;text-transform:uppercase}
+.loc .la{font-family:var(--ar);font-size:22px;line-height:1.2;margin-top:4px}
+.loc .ls{font-size:13px;color:var(--mut);margin-top:2px}
+.loc .go{font-size:26px;color:var(--o)}
+.locbar{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:16px;flex-wrap:wrap}
+.locbar .pin{font-family:var(--cond);font-style:italic;font-weight:800;font-size:20px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 16px;direction:ltr}
+.locbar button{font-family:var(--body);font-weight:800;font-size:13px;color:var(--o);text-decoration:underline}
 @media (min-width:640px){
   h1{font-size:130px}.h1ar{font-size:48px}
   .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
@@ -142,8 +169,9 @@ footer{margin-top:48px;background:var(--bg2);border-top:3px solid var(--o);text-
   <div class="brush"></div>
   <div class="slog">GOOD FOOD · BIGGER MOOD</div>
   <div class="cats-line">BURGERS<i>●</i>SUSHI<i>●</i>HOT DOGS</div>
+  <div class="locbar" id="locbar" hidden><span class="pin" id="locname"></span><button type="button" id="change">تغيير الموقع</button></div>
 </header>
-<nav class="tabs" aria-label="الأقسام"><div class="wrap" id="tabs"></div></nav>
+<nav class="tabs" id="tabsnav" aria-label="الأقسام"><div class="wrap" id="tabs"></div></nav>
 <main class="wrap" id="main"><div class="state">جاري تحميل المنيو…</div></main>
 <footer>
   <div class="wrap">
@@ -159,6 +187,17 @@ footer{margin-top:48px;background:var(--bg2);border-top:3px solid var(--o);text-
 var SB='https://dhqgorvtwgzekmmjztyr.supabase.co', KEY='sb_publishable_yAYV8YXgiq3DxyJZPqELXw_QbzvL5Fe';
 /* Al Ain Shawarma has its own menu, so its category is left out here */
 var SKIP_CATS={'cc13e5b19':1};
+/* Locations shown after scanning. Each one picks which items it sells and how its prices relate to the main menu prices
+   (edit prices in the control panel; these rules apply on top). */
+var LOCATIONS=[
+  {id:'liwa',name:'Liwa Festival 2027',ar:'مهرجان ليوا 2027',sub:'المنيو كامل',
+   includes:function(i){return true;}, markup:0},
+  {id:'khanoor',name:'KHANOOR',ar:'خنّور',sub:'سوشي · هوت دوق · بطاطس · مشروبات',
+   includes:function(i){return i.category_id==='sushi'||i.category_id==='hotdog'||i.category_id==='drinks'||(i.category_id==='apps'&&/fries/i.test(i.name));},
+   markup:5, noMarkup:{drinks:1}}
+];
+var LOC=null,DATA=null;
+function locPrice(i){if(!LOC||!LOC.markup||(LOC.noMarkup&&LOC.noMarkup[i.category_id]))return Number(i.price);return Math.round(Number(i.price)*(100+LOC.markup))/100;}
 /* featured item per category when none is marked "featured" in the control panel */
 var HERO={huwar:'Double Huwar Burger',wagyu:'Double Beef Truffle with Jalapeño',chicken:'New Chicken Jalapeño',hotdog:'RQ Special Hot Dog',apps:'RQ Signature Fries',combo:'RQ Wagyu Combo Box'};
 function api(p){return fetch(SB+'/rest/v1/'+p,{headers:{apikey:KEY,Accept:'application/json'},cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();});}
@@ -169,13 +208,13 @@ function clean(n){return String(n||'').replace(/\s*\([^)]*\)/g,'').trim();}
 function pcs(n){var m=String(n||'').match(/\((\d+)\s*(pcs|pc|cuts|cut|pieces)/i);return m?m[1]:'';}
 function money(p){p=Number(p);return p%1?p.toFixed(2):String(p);}
 function store(k,v){try{if(v===undefined){var s=localStorage.getItem(k);return s?JSON.parse(s):null;}localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
-function badge(i){return '<div class="badge"><b>'+money(i.price)+'</b><span>AED</span></div>';}
+function badge(i){var m=money(locPrice(i));return '<div class="badge'+(m.indexOf('.')>-1?' dec':'')+'"><b>'+m+'</b><span>AED</span></div>';}
 function pic(i){return '<div class="ph"><div class="glow"></div><img src="'+esc(src(i.image))+'" alt="'+esc(i.name_ar||i.name)+'" loading="lazy"'+(isPhoto(i.image)?' class="photo"':'')+'></div>';}
 function ingList(i,max){var a=String(i.ingredients||'').split(',').map(function(x){return x.trim();}).filter(Boolean);return a.length?'<ul>'+a.slice(0,max||99).map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>':'';}
 
 var ITEMS={},CATS=[];
 function render(d){
-  var items=d.items.filter(function(i){return i.active!==false;});
+  DATA=d;var items=d.items.filter(function(i){return i.active!==false&&(!LOC||LOC.includes(i));});
   CATS=d.cats.slice().sort(function(a,b){return a.sort-b.sort;}).filter(function(c){return !SKIP_CATS[c.id];}).map(function(c){
     return{c:c,list:items.filter(function(i){return i.category_id===c.id;}).sort(function(a,b){return (a.sort||0)-(b.sort||0);})};
   }).filter(function(x){return x.list.length;});
@@ -190,7 +229,7 @@ function render(d){
     if(h){var isNew=/new|truffle/i.test(h.name);
       html+='<button class="hero" type="button" data-id="'+esc(h.id)+'">'+pic(h)+'<div class="info"><span class="tag">'+(isNew?'NEW · جديد':'SIGNATURE · مميز')+'</span><div class="hen">'+esc(clean(h.name))+'</div><div class="har">'+esc(h.name_ar||'')+'</div><div class="brush"></div>'+ingList(h,8)+'</div>'+badge(h)+'</button>';}
     if(rest.length)html+='<div class="grid">'+rest.map(function(i){return '<button class="card" type="button" data-id="'+esc(i.id)+'">'+pic(i)+badge(i)+'<div class="cen">'+esc(clean(i.name))+'</div><div class="car">'+esc(i.name_ar||'')+'</div>'+(pcs(i.name)?'<div class="pcs">'+pcs(i.name)+' قطع</div>':'')+'</button>';}).join('')+'</div>';
-    if(ni.length)html+='<div class="drinks">'+ni.map(function(i){return '<div class="dr"><div class="dcan"></div><div class="dn"><div class="car">'+esc(i.name_ar||i.name)+'</div><div class="cen">'+esc(clean(i.name))+'</div></div><div class="dp"><b>'+money(i.price)+'</b><span>AED</span></div></div>';}).join('')+'</div>';
+    if(ni.length)html+='<div class="drinks">'+ni.map(function(i){return '<div class="dr"><div class="dcan"></div><div class="dn"><div class="car">'+esc(i.name_ar||i.name)+'</div><div class="cen">'+esc(clean(i.name))+'</div></div><div class="dp"><b>'+money(locPrice(i))+'</b><span>AED</span></div></div>';}).join('')+'</div>';
     var ar=c.name_ar&&c.name_ar!==c.name_en?c.name_ar:c.name_en;
     return '<section id="c-'+esc(c.id)+'"><div class="sh"><div class="tt"><div class="sar">'+esc(ar)+'</div><div class="sen">'+esc(c.name_en)+'</div></div><div class="num">'+String(n+1).padStart(2,'0')+'</div></div><div class="brush"></div>'+html+'</section>';
   }).join('');
@@ -200,8 +239,8 @@ function render(d){
 }
 function load(){
   Promise.all([api('menu_categories?select=*'),api('menu_items?select=*&active=eq.true'),api('menu_branches?select=name,name_ar,address,sort')])
-  .then(function(r){var d={cats:r[0],items:r[1],br:r[2]};store('rq-qr-menu',d);render(d);})
-  .catch(function(){var c=store('rq-qr-menu');if(c)render(c);else document.getElementById('main').innerHTML='<div class="state">ما قدرنا نحمّل المنيو. تأكد من الإنترنت.<br><button type="button" onclick="load()">حاول مرة ثانية</button></div>';});
+  .then(function(r){var d={cats:r[0],items:r[1],br:r[2]};store('rq-qr-menu',d);DATA=d;route();})
+  .catch(function(){var c=store('rq-qr-menu');if(c){DATA=c;route();}else document.getElementById('main').innerHTML='<div class="state">ما قدرنا نحمّل المنيو. تأكد من الإنترنت.<br><button type="button" onclick="load()">حاول مرة ثانية</button></div>';});
 }
 
 /* active tab while scrolling */
@@ -226,6 +265,22 @@ function closeSheet(){sheet.hidden=true;sheet.innerHTML='';document.body.style.o
 sheet.addEventListener('click',function(e){if(e.target===sheet||e.target.closest('.x'))closeSheet();});
 addEventListener('keydown',function(e){if(e.key==='Escape'&&!sheet.hidden)closeSheet();});
 
+var PIN_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+function chooser(){
+  LOC=null;document.body.classList.add('choosing');document.getElementById('locbar').hidden=true;document.getElementById('tabsnav').hidden=true;document.getElementById('tabs').innerHTML='';
+  document.getElementById('main').innerHTML='<div class="choose"><h2>اختر الموقع</h2><p>CHOOSE YOUR LOCATION</p><div class="locs">'+LOCATIONS.map(function(l){
+    return '<button class="loc" type="button" data-loc="'+l.id+'"><span class="li">'+PIN_SVG+'</span><span class="lt"><span class="ln" style="display:block">'+esc(l.name)+'</span><span class="la" style="display:block">'+esc(l.ar)+'</span><span class="ls" style="display:block">'+esc(l.sub)+'</span></span><span class="go">‹</span></button>';}).join('')+'</div></div>';
+}
+function route(){
+  var id=(location.hash||'').replace('#','');LOC=LOCATIONS.filter(function(l){return l.id===id;})[0]||null;
+  if(!LOC){chooser();scrollTo(0,0);return;}
+  document.body.classList.remove('choosing');document.getElementById('locname').textContent=LOC.name;document.getElementById('locbar').hidden=false;document.getElementById('tabsnav').hidden=false;
+  if(DATA)render(DATA);
+}
+document.getElementById('main').addEventListener('click',function(e){var b=e.target.closest('[data-loc]');if(!b)return;location.hash=b.dataset.loc;});
+document.getElementById('tabs').addEventListener('click',function(e){var a=e.target.closest('a[data-c]');if(!a)return;e.preventDefault();var t=document.getElementById('c-'+a.dataset.c);if(t)t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});});
+document.getElementById('change').onclick=function(){history.pushState('',document.title,location.pathname+location.search);route();};
+addEventListener('hashchange',function(){if(!/^#c-/.test(location.hash))route();});
 load();
 </script>
 </body>
