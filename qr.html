@@ -130,6 +130,20 @@ body.choosing h1{font-size:72px}
 body.choosing .h1ar{font-size:30px}
 body.choosing .slog,body.choosing .cats-line{display:none}
 body.choosing footer{display:none}
+/* location code */
+.lock{text-align:center;padding-block:20px 50px;max-width:420px;margin:0 auto}
+.lock .li{width:64px;height:64px;margin:0 auto;border-radius:50%;background:var(--o);color:#17100C;display:grid;place-items:center}
+.lock .li svg{width:30px;height:30px}
+.lock .ln{font-family:var(--cond);font-style:italic;font-weight:800;font-size:34px;color:var(--o);margin-top:14px;direction:ltr}
+.lock .la{font-family:var(--ar);font-size:24px}
+.lock label{display:block;font-weight:800;font-size:16px;margin:22px 0 10px}
+.lock input{width:220px;max-width:100%;text-align:center;font-family:var(--cond);font-weight:800;font-size:40px;letter-spacing:.4em;padding:10px 0 10px .4em;border-radius:18px;border:2px solid var(--line);background:var(--card);color:var(--ink);direction:ltr}
+.lock input:focus{outline:none;border-color:var(--o)}
+.lock .err{color:#FF7A66;font-weight:800;font-size:14px;min-height:1.5em;margin-top:10px}
+.lock .enter{display:block;width:220px;max-width:100%;margin:8px auto 0;background:var(--o);color:#17100C;font-weight:800;font-size:18px;border-radius:999px;padding:12px}
+.lock .back{margin-top:18px;font-weight:800;font-size:14px;color:var(--mut);text-decoration:underline}
+.lock.shake input{animation:shake .35s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 /* location chooser */
 .choose{text-align:center;padding-block:10px 40px}
 .choose h2{font-family:var(--ar);font-weight:400;font-size:30px;margin:6px 0 4px}
@@ -191,11 +205,14 @@ var SKIP_CATS={'cc13e5b19':1};
    (edit prices in the control panel; these rules apply on top). */
 var LOCATIONS=[
   {id:'liwa',name:'Liwa Festival 2027',ar:'مهرجان ليوا 2027',sub:'المنيو كامل',
-   includes:function(i){return true;}, markup:0},
+   includes:function(i){return true;}, markup:0, pin:'8ed2cec3c735d0333c94bf0791dc45e0ceae518e0d844c4dce3415b1c9f429fa'},
+  {id:'mezairaa',name:'MEZAIRAA',ar:'مزيرعة',sub:'المنيو كامل',
+   includes:function(i){return true;}, markup:0, pin:'db69fd4c4ad2c593cad0565ac95b15a42f17c23ec40a5452e78d978e97baf54d'},
   {id:'khanoor',name:'KHANOOR',ar:'خنّور',sub:'سوشي · هوت دوق · بطاطس · مشروبات',
    includes:function(i){return i.category_id==='sushi'||i.category_id==='hotdog'||i.category_id==='drinks'||(i.category_id==='apps'&&/fries/i.test(i.name));},
-   markup:5, noMarkup:{drinks:1}}
+   markup:5, noMarkup:{drinks:1}, pin:'2bd77ee59bb6caac98ff72adddbb0b722efb53dc9d6f5e006ac4f7385916c536'}
 ];
+/* pin = SHA-256 of 'rq:<location id>:<code>'. Once a code is right, this phone remembers it for that location. */
 var LOC=null,DATA=null;
 function locPrice(i){if(!LOC||!LOC.markup||(LOC.noMarkup&&LOC.noMarkup[i.category_id]))return Number(i.price);return Math.round(Number(i.price)*(100+LOC.markup)/100);} /* rounded to the nearest dirham */
 /* featured item per category when none is marked "featured" in the control panel */
@@ -271,9 +288,26 @@ function chooser(){
   document.getElementById('main').innerHTML='<div class="choose"><h2>اختر الموقع</h2><p>CHOOSE YOUR LOCATION</p><div class="locs">'+LOCATIONS.map(function(l){
     return '<button class="loc" type="button" data-loc="'+l.id+'"><span class="li">'+PIN_SVG+'</span><span class="lt"><span class="ln" style="display:block">'+esc(l.name)+'</span><span class="la" style="display:block">'+esc(l.ar)+'</span><span class="ls" style="display:block">'+esc(l.sub)+'</span></span><span class="go">‹</span></button>';}).join('')+'</div></div>';
 }
+function sha(t){return crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2);}).join('');});}
+function lockScreen(l){
+  document.body.classList.add('choosing');document.getElementById('locbar').hidden=true;document.getElementById('tabsnav').hidden=true;document.getElementById('tabs').innerHTML='';
+  var m=document.getElementById('main');
+  m.innerHTML='<form class="lock" id="lockf" novalidate><div class="li">'+PIN_SVG+'</div><div class="ln">'+esc(l.name)+'</div><div class="la">'+esc(l.ar)+'</div>'+
+    '<label for="code">اكتب الرقم السري للموقع</label><input id="code" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="••••">'+
+    '<div class="err" id="cerr" role="alert"></div><button class="enter" type="submit">دخول</button><button class="back" type="button" id="lback">رجوع لاختيار الموقع</button></form>';
+  var f=document.getElementById('lockf'),inp=document.getElementById('code');
+  setTimeout(function(){inp.focus();},50);
+  document.getElementById('lback').onclick=function(){history.pushState('',document.title,location.pathname+location.search);route();};
+  f.onsubmit=function(e){e.preventDefault();var v=inp.value.replace(/\D/g,'');if(!v){document.getElementById('cerr').textContent='اكتب الرقم السري';return;}
+    sha('rq:'+l.id+':'+v).then(function(h){
+      if(h===l.pin){var ok=store('rq-qr-ok')||{};ok[l.id]=1;store('rq-qr-ok',ok);route();}
+      else{document.getElementById('cerr').textContent='الرقم السري غلط، اسأل الموظف عن الرقم';inp.value='';f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');inp.focus();}
+    }).catch(function(){document.getElementById('cerr').textContent='تعذّر التحقق، حاول مرة ثانية';});};
+}
 function route(){
   var id=(location.hash||'').replace('#','');LOC=LOCATIONS.filter(function(l){return l.id===id;})[0]||null;
   if(!LOC){chooser();scrollTo(0,0);return;}
+  if(LOC.pin&&!(store('rq-qr-ok')||{})[LOC.id]){lockScreen(LOC);scrollTo(0,0);return;}
   document.body.classList.remove('choosing');document.getElementById('locname').textContent=LOC.name;document.getElementById('locbar').hidden=false;document.getElementById('tabsnav').hidden=false;
   if(DATA)render(DATA);
 }
