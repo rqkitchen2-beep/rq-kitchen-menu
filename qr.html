@@ -210,11 +210,12 @@ var LOCATIONS=[
    includes:function(i){return true;}, markup:0, pin:'db69fd4c4ad2c593cad0565ac95b15a42f17c23ec40a5452e78d978e97baf54d'},
   {id:'khanoor',name:'KHANOOR',ar:'خنّور',sub:'سوشي · هوت دوق · مقبلات · مشروبات',
    includes:function(i){return i.category_id==='sushi'||i.category_id==='hotdog'||i.category_id==='drinks'||i.category_id==='apps';},
-   markup:10, noMarkup:{drinks:1}, pin:'2bd77ee59bb6caac98ff72adddbb0b722efb53dc9d6f5e006ac4f7385916c536'}
+   markup:10, noMarkup:{drinks:1}, fixed:{'Honey Chicken Tender':40}, pin:'2bd77ee59bb6caac98ff72adddbb0b722efb53dc9d6f5e006ac4f7385916c536'}
 ];
 /* pin = SHA-256 of 'rq:<location id>:<code>'. Once a code is right, this phone remembers it for that location. */
 var LOC=null,DATA=null;
-function locPrice(i){if(!LOC||!LOC.markup||(LOC.noMarkup&&LOC.noMarkup[i.category_id]))return Number(i.price);return Math.round(Number(i.price)*(100+LOC.markup)/100);} /* rounded to the nearest dirham */
+function locPrice(i){if(LOC&&LOC.fixed&&LOC.fixed[i.name]!=null)return LOC.fixed[i.name]; /* fixed price for this location */
+  if(!LOC||!LOC.markup||(LOC.noMarkup&&LOC.noMarkup[i.category_id]))return Number(i.price);return Math.round(Number(i.price)*(100+LOC.markup)/100);} /* rounded to the nearest dirham */
 /* featured item per category when none is marked "featured" in the control panel */
 var HERO={huwar:'Double Huwar Burger',wagyu:'Double Beef Truffle with Jalapeño',chicken:'New Chicken Jalapeño',hotdog:'RQ Special Hot Dog',apps:'RQ Signature Fries',combo:'RQ Wagyu Combo Box'};
 function api(p){return fetch(SB+'/rest/v1/'+p,{headers:{apikey:KEY,Accept:'application/json'},cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();});}
