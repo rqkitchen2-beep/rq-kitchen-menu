@@ -210,7 +210,7 @@ var LOCATIONS=[
    includes:function(i){return true;}, markup:0, pin:'db69fd4c4ad2c593cad0565ac95b15a42f17c23ec40a5452e78d978e97baf54d'},
   {id:'khanoor',name:'KHANOOR',ar:'خنّور',sub:'سوشي · هوت دوق · بطاطس · مشروبات',
    includes:function(i){return i.category_id==='sushi'||i.category_id==='hotdog'||i.category_id==='drinks'||(i.category_id==='apps'&&/fries/i.test(i.name));},
-   markup:5, noMarkup:{drinks:1}, pin:'2bd77ee59bb6caac98ff72adddbb0b722efb53dc9d6f5e006ac4f7385916c536'}
+   markup:10, noMarkup:{drinks:1}, pin:'2bd77ee59bb6caac98ff72adddbb0b722efb53dc9d6f5e006ac4f7385916c536'}
 ];
 /* pin = SHA-256 of 'rq:<location id>:<code>'. Once a code is right, this phone remembers it for that location. */
 var LOC=null,DATA=null;
